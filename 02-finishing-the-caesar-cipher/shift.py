@@ -1,23 +1,21 @@
 
 ALPHABET_SIZE: int = 26
 
-message: str = input("Message: ")
-key: int = int(input("Key: "))
 
-ciphertext: str = ""
+#Shift one character
+def shift_char(character: str, key: int) -> str:
+    shifted: int
 
-character: str
-shifted: int
-
-# Encryption
-for character in message:
     if "A" <= character <= "Z":
         shifted = ord(character) + key
 
         if shifted > ord("Z"):
             shifted -= ALPHABET_SIZE
 
-        ciphertext += chr(shifted)
+        if shifted < ord("A"):
+            shifted += ALPHABET_SIZE
+
+        return chr(shifted)
 
     elif "a" <= character <= "z":
         shifted = ord(character) + key
@@ -25,36 +23,42 @@ for character in message:
         if shifted > ord("z"):
             shifted -= ALPHABET_SIZE
 
-        ciphertext += chr(shifted)
-
-    else:
-        ciphertext += character
-
-print("Ciphertext:", ciphertext)
-
-
-# Decryption
-plaintext: str = ""
-
-for character in ciphertext:
-    if "A" <= character <= "Z":
-        shifted = ord(character) - key
-
-        if shifted < ord("A"):
-            shifted += ALPHABET_SIZE
-
-        plaintext += chr(shifted)
-
-    elif "a" <= character <= "z":
-        shifted = ord(character) - key
-
         if shifted < ord("a"):
             shifted += ALPHABET_SIZE
 
-        plaintext += chr(shifted)
+        return chr(shifted)
 
     else:
-        plaintext += character
+        return character
+
+
+#Encrypt the message
+def encrypt(message: str, key: int) -> str:
+    ciphertext: str = ""
+    character: str
+
+    for character in message:
+        ciphertext += shift_char(character, key)
+
+    return ciphertext
+
+
+# Step 3: Decrypt the message
+def decrypt(ciphertext: str, key: int) -> str:
+    plaintext: str = encrypt(ciphertext, -key)
+
+    return plaintext
+
+
+#Main program
+message: str = input("Message: ")
+key: int = int(input("Key: "))
+
+ciphertext: str = encrypt(message, key)
+
+print("Ciphertext:", ciphertext)
+
+plaintext: str = decrypt(ciphertext, key)
 
 print("Plaintext:", plaintext)
 
