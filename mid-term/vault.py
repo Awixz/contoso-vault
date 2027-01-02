@@ -1,4 +1,10 @@
+
 from caesar import decrypt, encrypt
+
+
+MIN_KEY: int = 1
+MAX_KEY: int = 25
+MAX_ATTEMPTS: int = 3
 
 
 def create_document(
@@ -18,6 +24,21 @@ def create_document(
     return document
 
 
+def check_key(document: dict, key: int) -> bool:
+    check: str = document["check"]
+    decrypted_check: str = decrypt(check, key)
+
+    return decrypted_check == "CONTOSO-VAULT"
+
+
+def find_document(documents: list[dict], number: int) -> dict | None:
+    for document in documents:
+        if document["id"] == number:
+            return document
+
+    return None
+
+
 if __name__ == "__main__":
     documents: list[dict] = []
 
@@ -32,9 +53,18 @@ if __name__ == "__main__":
             title: str = input("Title: ")
             body: str = input("Body: ")
             key: int = int(input("Key: "))
-            document: dict = create_document(documents, title, body, key)
+
+            while key < MIN_KEY or key > MAX_KEY:
+                print("Key must be from 1 to 25.")
+                key = int(input("Key: "))
+
+            document: dict = create_document(
+                documents, title, body, key
+            )
             number: int = document["id"]
+
             print(f"Saved document {number}.")
+
         elif choice == "2":
             if len(documents) == 0:
                 print("No documents.")
@@ -43,8 +73,34 @@ if __name__ == "__main__":
                     number = document["id"]
                     title = document["title"]
                     print(f"{number}. {title}")
+
+        elif choice == "3":
+            number: int = int(input("ID: "))
+            document: dict | None = find_document(documents, number)
+
+            if document is None:
+                print("No such document.")
+            else:
+                attempts: int = 0
+
+                while attempts < MAX_ATTEMPTS:
+                    key: int = int(input("Key: "))
+
+                    if check_key(document, key):
+                        body: str = decrypt(document["body"], key)
+                        print(f"Body: {body}")
+                        break
+
+                    else:
+                        print("Wrong key.")
+                        attempts += 1
+
+                if attempts == MAX_ATTEMPTS:
+                    print("Too many attempts.")
+
         elif choice == "4":
             print("Goodbye.")
             break
+
         else:
             print("Invalid choice.")
